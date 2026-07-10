@@ -155,7 +155,7 @@ This service handles Protected Health Information (PHI) and is designed with com
 
 ## AI tools used
 
-I used Cursor AI was as a development assistant for scaffolding, boilerplate generation, and documentation. All architectural decisions, security patterns, and business logic were reviewed and validated by me.
+I used Cursor AI as a development assistant for scaffolding, boilerplate generation, and documentation. All architectural decisions, security patterns, and business logic were reviewed and validated by me.
 
 ## Project structure
 
@@ -186,6 +186,3 @@ Zuloda/
         └── integration/
 ```
 
-## License
-
-Private — Zuloda Health take-home assessment.

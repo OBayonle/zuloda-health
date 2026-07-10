@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PATIENT
+  CLINICIAN
+}
+
+enum ReadingType {
+  heart_rate
+  steps
+  spo2
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         Role
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  patient Patient?
+
+  @@map("users")
+}
+
+model Patient {
+  id        String   @id @default(cuid())
+  userId    String   @unique @map("user_id")
+  fullName  String   @map("full_name")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  devices  Device[]
+  readings Reading[]
+
+  @@map("patients")
+}
+
+model Device {
+  id        String   @id @default(cuid())
+  deviceId  String   @unique @map("device_id")
+  patientId String   @map("patient_id")
+  provider  String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  patient  Patient   @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  readings Reading[]
+
+  @@index([patientId])
+  @@map("devices")
+}
+
+model Reading {
+  id         String      @id @default(cuid())
+  patientId  String      @map("patient_id")
+  deviceId   String      @map("device_id")
+  type       ReadingType
+  value      Float
+  recordedAt DateTime    @map("recorded_at")
+  createdAt  DateTime    @default(now()) @map("created_at")
+
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  device  Device  @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([patientId, recordedAt(sort: Desc)])
+  @@index([patientId, type, recordedAt(sort: Desc)])
+  @@map("readings")
+}
+
+model WebhookEvent {
+  id         String   @id @default(cuid())
+  eventHash  String   @unique @map("event_hash")
+  receivedAt DateTime @default(now()) @map("received_at")
+
+  @@index([receivedAt])
+  @@map("webhook_events")
+}

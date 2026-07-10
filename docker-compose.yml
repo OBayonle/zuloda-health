@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: zuloda-postgres
+    restart: unless-stopped
+    ports:
+      - "6423:5432"
+    environment:
+      POSTGRES_USER: zuloda
+      POSTGRES_PASSWORD: zuloda
+      POSTGRES_DB: zuloda
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zuloda -d zuloda"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
